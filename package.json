@@ -41,7 +41,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "fixtures": "python3 scripts/make_fixtures.py",
-    "logo": "python3 scripts/make_logo.py"
+    "logo": "python3 scripts/make_logo.py",
+    "build:single": "python3 scripts/build_single_html.py"
   },
   "private": true
 }

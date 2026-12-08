@@ -44,6 +44,8 @@ npx expo start
 
 Scan the QR code with your iPhone camera (or with Expo Go on Android) and the game opens in Expo Go. Press `w` in the terminal to open the web version instead.
 
+**Single-file version:** `python3 scripts/build_single_html.py` packs the whole game into one HTML file (`dist-single/prestigma.html`, ~2 MB) that runs anywhere as a link — no app store, no install.
+
 **Web demo:** every push to `main` runs the checks and publishes a playable web build to GitHub Pages (`https://sanila274.github.io/PRESTIGMA/`). Turn it on once in *Settings → Pages → Source: GitHub Actions*.
 
 ### Installing as a real app
