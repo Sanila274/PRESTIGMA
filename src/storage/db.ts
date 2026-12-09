@@ -24,6 +24,10 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
         );
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
       `);
+      // v2: case id per result (ignored if the column already exists)
+      try {
+        await db.execAsync('ALTER TABLE results ADD COLUMN ref TEXT');
+      } catch {}
       return db;
     })();
   }
@@ -38,17 +42,18 @@ interface Row {
   correct: number;
   created_at: number;
   daily: string | null;
+  ref: string | null;
 }
 
 export async function loadResults(): Promise<ResultRecord[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<Row>('SELECT * FROM results ORDER BY created_at ASC');
-  return rows.map((r) => ({ id: r.id, mode: r.mode as ResultRecord['mode'], tier: r.tier, score: r.score, correct: !!r.correct, createdAt: r.created_at, daily: r.daily }));
+  return rows.map((r) => ({ id: r.id, mode: r.mode as ResultRecord['mode'], tier: r.tier, score: r.score, correct: !!r.correct, createdAt: r.created_at, daily: r.daily, ref: r.ref }));
 }
 
 export async function insertResult(r: ResultRecord): Promise<number> {
   const db = await getDb();
-  const res = await db.runAsync('INSERT INTO results (mode, tier, score, correct, created_at, daily) VALUES (?, ?, ?, ?, ?, ?)', r.mode, r.tier, r.score, r.correct ? 1 : 0, r.createdAt, r.daily);
+  const res = await db.runAsync('INSERT INTO results (mode, tier, score, correct, created_at, daily, ref) VALUES (?, ?, ?, ?, ?, ?, ?)', r.mode, r.tier, r.score, r.correct ? 1 : 0, r.createdAt, r.daily, r.ref ?? null);
   return res.lastInsertRowId;
 }
 

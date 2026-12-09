@@ -19,7 +19,7 @@ export const MODES: ModeDef[] = [
   { mode: 'visual', href: '/play/visual', group: 'Pattern Hunter', title: 'Visual matrices', blurb: 'Shapes, colours, counts and rotations that follow rules.', accent: colors.accent },
   { mode: 'signal', href: '/play/signal', group: 'Signal or Noise', title: 'Signal or Noise?', blurb: 'Is that trend real — or just chance?', accent: colors.teal },
   { mode: 'anomaly', href: '/play/anomaly', group: 'Signal or Noise', title: 'Find the anomaly', blurb: 'Spot readings that do not belong — carefully.', accent: colors.teal },
-  { mode: 'case', href: '/play/case001', group: 'Investigations', title: 'Case 001: The Unusual Ward', blurb: 'Why did waiting times rise? Weigh the evidence.', accent: colors.pink },
+  { mode: 'case', href: '/play/cases', group: 'Investigations', title: 'Case files', blurb: '17 cases: crime, medicine, markets, behaviour, biology, physics.', accent: colors.pink },
   { mode: 'lab', href: '/play/lab', group: 'Probability Lab', title: 'Probability Lab', blurb: 'Predict, simulate, compare with theory.', accent: colors.amber },
 ];
 

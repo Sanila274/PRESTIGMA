@@ -72,3 +72,41 @@ test('RNG is deterministic per seed and roughly uniform/normal', () => {
   close(S.mean(n), 0, 0.03);
   close(S.sd(n), 1, 0.03);
 });
+
+describe('tests added for investigation cases', () => {
+  test('paired t-test matches scipy.stats.ttest_rel', () => {
+    const f = fx.pairs.paired;
+    const r = S.pairedTTest(f.a, f.b);
+    close(r.t, f.t);
+    close(r.p, f.p, 1e-7);
+    close(r.ci.lower, f.ci[0], 1e-7);
+    close(r.ci.upper, f.ci[1], 1e-7);
+  });
+  test('chi-square independence matches chi2_contingency(correction=False)', () => {
+    const r = S.chiSquareIndependence(fx.chi2.table);
+    close(r.chi2, fx.chi2.chi2);
+    close(r.p, fx.chi2.p, 1e-8);
+    expect(r.df).toBe(fx.chi2.df);
+  });
+  test('chi-square goodness of fit matches scipy.stats.chisquare', () => {
+    const r = S.chiSquareGoodness(fx.gof.observed, fx.gof.props);
+    close(r.chi2, fx.gof.chi2);
+    close(r.p, fx.gof.p, 1e-8);
+  });
+  test('Wilson interval', () => {
+    for (const [x, n, ci] of fx.wilson as [number, number, number[]][]) {
+      const r = S.wilsonCI(x, n);
+      close(r.lower, ci[0], 1e-9);
+      close(r.upper, ci[1], 1e-9);
+    }
+  });
+  test('two-proportion z-test equals chi-square on the 2×2 table', () => {
+    const r = S.twoProportionTest(60, 1000, 45, 1000);
+    const c = S.chiSquareIndependence([
+      [60, 940],
+      [45, 955],
+    ]);
+    close(r.z * r.z, c.chi2, 1e-9);
+    close(r.p, c.p, 1e-8);
+  });
+});

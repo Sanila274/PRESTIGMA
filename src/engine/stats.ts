@@ -4,7 +4,7 @@
  *  - variance / sd use the sample (n - 1) denominator
  *  - quantiles use linear interpolation (NumPy "linear", R type 7)
  */
-import { normalQuantile, tQuantile, tTwoSidedP } from './distributions';
+import { chiSquareCdf, normalCdf, normalQuantile, tQuantile, tTwoSidedP } from './distributions';
 
 export function sum(xs: readonly number[]): number {
   let s = 0;
@@ -287,4 +287,107 @@ export function fmtP(p: number): string {
   if (!Number.isFinite(p)) return '—';
   if (p < 0.001) return '< 0.001';
   return p.toFixed(3);
+}
+
+/* ---------- Paired comparisons ---------- */
+
+export interface PairedTest {
+  meanDiff: number;
+  sdDiff: number;
+  n: number;
+  t: number;
+  df: number;
+  p: number;
+  ci: Interval;
+}
+
+/** Paired t-test on differences a[i] − b[i]. */
+export function pairedTTest(a: readonly number[], b: readonly number[], level = 0.95): PairedTest {
+  if (a.length !== b.length) throw new Error('pairedTTest: length mismatch');
+  const d = a.map((v, i) => v - b[i]);
+  const n = d.length;
+  const m = mean(d);
+  const s = sd(d);
+  const se = s / Math.sqrt(n);
+  const t = m / se;
+  const df = n - 1;
+  const tc = tQuantile(1 - (1 - level) / 2, df);
+  return { meanDiff: m, sdDiff: s, n, t, df, p: tTwoSidedP(t, df), ci: { lower: m - tc * se, upper: m + tc * se, level } };
+}
+
+/* ---------- Proportions ---------- */
+
+/** Wilson score interval for a proportion. */
+export function wilsonCI(successes: number, n: number, level = 0.95): Interval {
+  const z = normalQuantile(1 - (1 - level) / 2);
+  const p = successes / n;
+  const denom = 1 + (z * z) / n;
+  const centre = (p + (z * z) / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denom;
+  return { lower: centre - half, upper: centre + half, level };
+}
+
+export interface TwoProportionTest {
+  p1: number;
+  p2: number;
+  diff: number; // p1 − p2
+  z: number;
+  p: number;
+  ci: Interval; // Wald CI for the difference
+}
+
+/** Two-proportion z-test (pooled SE for the test, unpooled SE for the CI). */
+export function twoProportionTest(x1: number, n1: number, x2: number, n2: number, level = 0.95): TwoProportionTest {
+  const p1 = x1 / n1;
+  const p2 = x2 / n2;
+  const pool = (x1 + x2) / (n1 + n2);
+  const sePool = Math.sqrt(pool * (1 - pool) * (1 / n1 + 1 / n2));
+  const z = (p1 - p2) / sePool;
+  const p = 2 * (1 - normalCdf(Math.abs(z)));
+  const se = Math.sqrt((p1 * (1 - p1)) / n1 + (p2 * (1 - p2)) / n2);
+  const zc = normalQuantile(1 - (1 - level) / 2);
+  return { p1, p2, diff: p1 - p2, z, p, ci: { lower: p1 - p2 - zc * se, upper: p1 - p2 + zc * se, level } };
+}
+
+/* ---------- Chi-square tests ---------- */
+
+export interface ChiSquareResult {
+  chi2: number;
+  df: number;
+  p: number;
+  expected: number[] | number[][];
+}
+
+/** Pearson chi-square test of independence (no continuity correction). */
+export function chiSquareIndependence(table: readonly (readonly number[])[]): ChiSquareResult {
+  const rows = table.map((r) => sum(r));
+  const cols = table[0].map((_, j) => sum(table.map((r) => r[j])));
+  const total = sum(rows);
+  let chi2 = 0;
+  const expected = table.map((r, i) =>
+    r.map((o, j) => {
+      const e = (rows[i] * cols[j]) / total;
+      chi2 += (o - e) ** 2 / e;
+      return e;
+    }),
+  );
+  const df = (table.length - 1) * (table[0].length - 1);
+  return { chi2, df, p: 1 - chiSquareCdf(chi2, df), expected };
+}
+
+/** Chi-square goodness-of-fit against expected proportions. */
+export function chiSquareGoodness(observed: readonly number[], expectedProps: readonly number[]): ChiSquareResult {
+  const total = sum(observed);
+  const ps = sum(expectedProps);
+  const expected = expectedProps.map((p) => (p / ps) * total);
+  const chi2 = observed.reduce((s, o, i) => s + (o - expected[i]) ** 2 / expected[i], 0);
+  const df = observed.length - 1;
+  return { chi2, df, p: 1 - chiSquareCdf(chi2, df), expected };
+}
+
+export function fmtPct(x: number, digits = 1): string {
+  if (!Number.isFinite(x)) return '—';
+  // keep small non-zero rates visible (e.g. 0.04% rather than 0.0%)
+  const d = x !== 0 && Math.abs(x) < 0.01 ? Math.max(digits, 2) : digits;
+  return `${(x * 100).toFixed(d)}%`;
 }

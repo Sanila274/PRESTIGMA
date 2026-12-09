@@ -33,6 +33,7 @@ export interface ResultRecord {
   correct: boolean;
   createdAt: number; // epoch ms
   daily: string | null; // YYYY-MM-DD when part of the daily challenge
+  ref?: string | null; // e.g. investigation case id
 }
 
 /**

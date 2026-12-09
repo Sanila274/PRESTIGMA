@@ -79,6 +79,30 @@ dist["binom"] = [[k, n, p, float(stats.binom.pmf(k, n, p))] for k, n, p in [(3, 
 dist["gammaln"] = [[v, float(special.gammaln(v))] for v in [0.5, 1.0, 3.7, 10.0, 52.3]]
 dist["betainc"] = [[xx, aa, bb, float(special.betainc(aa, bb, xx))] for xx, aa, bb in [(0.3, 2, 5), (0.9, 0.5, 0.5), (0.5, 10, 10), (0.05, 1.5, 30)]]
 
+# Paired t-test
+pa = [round(float(v), 6) for v in rng.normal(50, 8, 25)]
+pb = [round(v - 2 + float(e), 6) for v, e in zip(pa, rng.normal(0, 3, 25))]
+pt = stats.ttest_rel(pa, pb)
+pci = pt.confidence_interval(0.95)
+out["pairs"]["paired"] = {"a": pa, "b": pb, "t": float(pt.statistic), "p": float(pt.pvalue), "ci": [float(pci.low), float(pci.high)]}
+
+# Chi-square tests
+table = [[45, 30, 25], [20, 35, 45]]
+c2, cp, cdf, _ = stats.chi2_contingency(table, correction=False)
+out["chi2"] = {"table": table, "chi2": float(c2), "p": float(cp), "df": int(cdf)}
+obs = [315, 108, 101, 32]
+gof = stats.chisquare(obs, f_exp=np.array([9, 3, 3, 1]) / 16 * sum(obs))
+out["gof"] = {"observed": obs, "props": [9, 3, 3, 1], "chi2": float(gof.statistic), "p": float(gof.pvalue)}
+
+# Wilson interval (statsmodels formula, computed directly)
+def wilson(x, n, z=stats.norm.ppf(0.975)):
+    ph = x / n
+    d = 1 + z * z / n
+    c = (ph + z * z / (2 * n)) / d
+    h = z * np.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d
+    return [float(c - h), float(c + h)]
+out["wilson"] = [[x, n, wilson(x, n)] for x, n in [(164, 400), (3, 50), (980, 1000)]]
+
 os.makedirs("tests/fixtures", exist_ok=True)
 with open("tests/fixtures/stats.json", "w") as f:
     json.dump(out, f, indent=1)

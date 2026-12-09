@@ -3,7 +3,7 @@ import { generateVisual, sameGlyph } from '../src/engine/visual';
 import { generateSignal, scoreSignal, analyseSignal } from '../src/engine/signal';
 import { generateAnomaly, scoreAnomaly } from '../src/engine/anomaly';
 import { EXPERIMENTS, runSimulation } from '../src/engine/probability';
-import { getCase001Data, scoreCase, ANSWER_KEY } from '../src/engine/case001';
+import { getCase001Data } from '../src/engine/case001';
 import { mean, regression, welchTTest } from '../src/engine/stats';
 import { Rng } from '../src/engine/rng';
 
@@ -137,10 +137,5 @@ describe('CASE 001 — data support the answer key', () => {
     const nov = lastYear.filter((d) => d.month === 'Nov').map((d) => d.wait);
     expect(mean(nov) - mean(sep)).toBeGreaterThan(3);
     expect(welchTTest(nov, sep).p).toBeLessThan(0.01);
-  });
-  test('perfect report scores 100', () => {
-    const inspected = new Set(['evidence:wait', 'evidence:nurses', 'evidence:patients', 'evidence:lastYear', 'tool:summary', 'tool:compare', 'tool:correlation', 'tool:regression']);
-    const s = scoreCase({ verdicts: { ...ANSWER_KEY.verdicts }, overall: 'B', causation: 'consistent', further: ['acuity', 'hourly', 'beds'] }, inspected);
-    expect(s.total).toBe(100);
   });
 });

@@ -16,7 +16,7 @@ A mobile game about probability, patterns and statistical investigation. Players
 | **Pattern Hunter — Visual matrices** | 3×3 grids where shape, count, colour and rotation follow rules. Every wrong option breaks exactly one rule. |
 | **Signal or Noise?** | Judge scatter plots: real linear, weak, curved, pure noise or outlier-driven. Request more data, run a correlation test (r, 95% CI, p, Spearman). |
 | **Find the anomaly** | Flag unusual readings; learn z-scores vs IQR fences — and that "unusual" ≠ "error". |
-| **Case 001: The Unusual Ward** | A detective-style investigation: inspect evidence, use summary stats, t-tests, correlation and regression, then file a structured report. |
+| **Case files (17 investigations)** | Detective-style cases across crime & forensics, medicine, markets, society & behaviour, biology and physics. Inspect evidence, run t-tests, χ² tests, proportions, correlation and regression, then file a structured report. Each case teaches one big idea: confounding, base rates, Simpson’s paradox, regression to the mean, sampling bias, Benford’s law, survivorship, randomisation, bias vs precision… |
 | **Probability Lab** | Predict first, then simulate coins, dice, Monty Hall and the birthday problem against exact theory. |
 | **Daily challenge** | Same seeded puzzle for everyone each day, with a streak counter. |
 | **Progress** | Accuracy, skills, tiers and history — stored only on the device. |
@@ -27,7 +27,7 @@ Difficulty adapts per mode: three results ≥ 80 in a row move you up a tier; tw
 
 - **Maths is deterministic.** The statistics engine (`src/engine/stats.ts`, `distributions.ts`) is checked against SciPy/NumPy to 7–10 decimal places (`tests/stats.test.ts`).
 - **Every dataset is labelled.** All current data are simulated with known properties and marked *SIMULATED DATA*.
-- **Answers are checked against the data.** Tests confirm that Case 001's simulated data actually support its answer key.
+- **Answers are checked against the data.** For every case, tests confirm the simulated data actually support its answer key (`tests/cases.test.ts`).
 - **Correlation is never presented as causation.** Scores describe in-game performance, not intelligence.
 - **Offline-first.** No accounts, servers or tracking. SQLite on iOS/Android, localStorage on web.
 

@@ -181,3 +181,57 @@ export function SkillBar({ value, width }: { value: number; width: number }) {
     </Svg>
   );
 }
+
+/** Grouped bar chart with any number of series. */
+export function BarChart({ labels, series, width, height = 220, percent, yLabel }: { labels: string[]; series: { label: string; values: number[]; color?: string }[]; width: number; height?: number; percent?: boolean; yLabel?: string }) {
+  const palette = [colors.accent, colors.teal, colors.amber, colors.pink, colors.good];
+  const maxV = Math.max(...series.flatMap((s) => s.values), 1e-9) * 1.12;
+  const inner = width - PAD.l - PAD.r;
+  const slot = inner / labels.length;
+  const bw = Math.min(30, (slot * 0.8) / series.length);
+  const sy = (v: number) => height - PAD.b - (v / maxV) * (height - PAD.t - PAD.b);
+  const ticks = niceTicks(0, maxV, 4);
+  return (
+    <View>
+      <Svg width={width} height={height}>
+        {ticks.map((t) => (
+          <G key={t}>
+            <Line x1={PAD.l} x2={width - PAD.r} y1={sy(t)} y2={sy(t)} stroke={colors.border} strokeWidth={1} />
+            <SvgText fontFamily={CHART_FONT} x={PAD.l - 6} y={sy(t) + 4} fontSize={10} fill={colors.faint} textAnchor="end">
+              {percent ? `${Math.round(t * 100)}%` : tickLabel(t)}
+            </SvgText>
+          </G>
+        ))}
+        <Line x1={PAD.l} x2={width - PAD.r} y1={height - PAD.b} y2={height - PAD.b} stroke={colors.muted} strokeWidth={1} />
+        {labels.map((lab, i) => {
+          const x0 = PAD.l + slot * i + (slot - bw * series.length) / 2;
+          return (
+            <G key={`${lab}-${i}`}>
+              {series.map((s, j) => (
+                <Rect key={s.label} x={x0 + j * bw + 1} y={sy(s.values[i])} width={bw - 2} height={Math.max(0, height - PAD.b - sy(s.values[i]))} rx={3} fill={s.color ?? palette[j % palette.length]} opacity={0.9} />
+              ))}
+              <SvgText fontFamily={CHART_FONT} x={PAD.l + slot * (i + 0.5)} y={height - PAD.b + 14} fontSize={labels.length > 8 ? 8.5 : 10.5} fill={colors.muted} textAnchor="middle">
+                {lab}
+              </SvgText>
+            </G>
+          );
+        })}
+        {yLabel ? (
+          <SvgText fontFamily={CHART_FONT} x={10} y={(PAD.t + height - PAD.b) / 2} fontSize={11} fill={colors.muted} textAnchor="middle" transform={`rotate(-90 10 ${(PAD.t + height - PAD.b) / 2})`}>
+            {yLabel}
+          </SvgText>
+        ) : null}
+      </Svg>
+      {series.length > 1 && (
+        <View style={{ flexDirection: 'row', gap: 14, paddingLeft: PAD.l, flexWrap: 'wrap' }}>
+          {series.map((s, j) => (
+            <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: s.color ?? palette[j % palette.length] }} />
+              <Text style={{ color: colors.muted, fontSize: 11 }}>{s.label}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}

@@ -64,6 +64,26 @@ export class Rng {
     return mean + sd * u * m;
   }
 
+  /** Poisson count (Knuth for small means, normal approximation above 60). */
+  poisson(lambda: number): number {
+    if (lambda > 60) return Math.max(0, Math.round(this.normal(lambda, Math.sqrt(lambda))));
+    const L = Math.exp(-lambda);
+    let k = 0;
+    let p = 1;
+    do {
+      k++;
+      p *= this.next();
+    } while (p > L);
+    return k - 1;
+  }
+
+  /** Binomial count by summing Bernoulli trials (n is small in this game). */
+  binomial(n: number, p: number): number {
+    let k = 0;
+    for (let i = 0; i < n; i++) if (this.next() < p) k++;
+    return k;
+  }
+
   shuffle<T>(items: readonly T[]): T[] {
     const a = items.slice();
     for (let i = a.length - 1; i > 0; i--) {

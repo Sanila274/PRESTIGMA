@@ -7,6 +7,7 @@ interface ProgressValue {
   history: ResultRecord[];
   tierFor: (mode: Mode) => number;
   record: (r: Omit<ResultRecord, 'createdAt' | 'daily'> & { daily?: boolean }) => Promise<void>;
+  bestFor: (ref: string) => number | null;
   reset: () => Promise<void>;
   playedDailyToday: boolean;
 }
@@ -47,6 +48,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       reset,
       tierFor: (mode) => currentTier(history, mode),
       playedDailyToday: history.some((r) => r.daily === localDateKey()),
+      bestFor: (ref) => {
+        const rows = history.filter((r) => r.ref === ref);
+        return rows.length ? Math.max(...rows.map((r) => r.score)) : null;
+      },
     }),
     [ready, history, record, reset],
   );
