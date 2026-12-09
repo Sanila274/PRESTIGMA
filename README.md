@@ -17,6 +17,7 @@ A mobile game about probability, patterns and statistical investigation. Players
 | **Signal or Noise?** | Judge scatter plots: real linear, weak, curved, pure noise or outlier-driven. Request more data, run a correlation test (r, 95% CI, p, Spearman). |
 | **Find the anomaly** | Flag unusual readings; learn z-scores vs IQR fences — and that "unusual" ≠ "error". |
 | **Case files (17 investigations)** | Detective-style cases across crime & forensics, medicine, markets, society & behaviour, biology and physics. Inspect evidence, run t-tests, χ² tests, proportions, correlation and regression, then file a structured report. Each case teaches one big idea: confounding, base rates, Simpson’s paradox, regression to the mean, sampling bias, Benford’s law, survivorship, randomisation, bias vs precision… |
+| **Whodunit** | Procedurally generated mysteries: a floor plan, a timeline, 4–6 suspects with traits and alibi statements, and true evidence (CCTV, keycards, Wi-Fi, security logs, forensics). Work out who could have been in the crime room, when — and who lied. A built-in solver guarantees exactly one answer; Hard uses a minimal clue set and an innocent liar. |
 | **Probability Lab** | Predict first, then simulate coins, dice, Monty Hall and the birthday problem against exact theory. |
 | **Daily challenge** | Same seeded puzzle for everyone each day, with a streak counter. |
 | **Progress** | Accuracy, skills, tiers and history — stored only on the device. |

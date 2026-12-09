@@ -5,7 +5,7 @@
  */
 import { Rng } from './rng';
 
-export type Mode = 'sequence' | 'visual' | 'signal' | 'anomaly' | 'lab' | 'case';
+export type Mode = 'sequence' | 'visual' | 'signal' | 'anomaly' | 'lab' | 'case' | 'whodunit';
 
 export const MODE_INFO: Record<Mode, { title: string; skill: Skill }> = {
   sequence: { title: 'Number sequences', skill: 'numerical' },
@@ -14,15 +14,17 @@ export const MODE_INFO: Record<Mode, { title: string; skill: Skill }> = {
   anomaly: { title: 'Find the anomaly', skill: 'statistical' },
   lab: { title: 'Probability Lab', skill: 'probability' },
   case: { title: 'Investigations', skill: 'evidence' },
+  whodunit: { title: 'Whodunit', skill: 'deduction' },
 };
 
-export type Skill = 'numerical' | 'pattern' | 'statistical' | 'probability' | 'evidence';
+export type Skill = 'numerical' | 'pattern' | 'statistical' | 'probability' | 'evidence' | 'deduction';
 export const SKILL_LABEL: Record<Skill, string> = {
   numerical: 'Numerical reasoning',
   pattern: 'Pattern recognition',
   statistical: 'Statistical reasoning',
   probability: 'Probability',
   evidence: 'Evidence interpretation',
+  deduction: 'Logical deduction',
 };
 
 export interface ResultRecord {

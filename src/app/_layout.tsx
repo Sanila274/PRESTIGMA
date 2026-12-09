@@ -55,6 +55,7 @@ export default function RootLayout() {
           <Stack.Screen name="play/anomaly" options={{ title: 'Find the anomaly' }} />
           <Stack.Screen name="play/lab" options={{ title: 'Probability Lab' }} />
           <Stack.Screen name="play/cases" options={{ title: 'Case files' }} />
+          <Stack.Screen name="play/whodunit" options={{ title: 'Whodunit' }} />
           <Stack.Screen name="play/case/[id]" options={{ title: 'Investigation' }} />
         </Stack>
       </ProgressProvider>
