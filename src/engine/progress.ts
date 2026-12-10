@@ -5,7 +5,7 @@
  */
 import { Rng } from './rng';
 
-export type Mode = 'sequence' | 'visual' | 'signal' | 'anomaly' | 'lab' | 'case' | 'whodunit';
+export type Mode = 'sequence' | 'visual' | 'signal' | 'anomaly' | 'lab' | 'case' | 'whodunit' | 'rsquared';
 
 export const MODE_INFO: Record<Mode, { title: string; skill: Skill }> = {
   sequence: { title: 'Number sequences', skill: 'numerical' },
@@ -15,6 +15,7 @@ export const MODE_INFO: Record<Mode, { title: string; skill: Skill }> = {
   lab: { title: 'Probability Lab', skill: 'probability' },
   case: { title: 'Investigations', skill: 'evidence' },
   whodunit: { title: 'Whodunit', skill: 'deduction' },
+  rsquared: { title: 'Guess the (√r²)²', skill: 'statistical' },
 };
 
 export type Skill = 'numerical' | 'pattern' | 'statistical' | 'probability' | 'evidence' | 'deduction';

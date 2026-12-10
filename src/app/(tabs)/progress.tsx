@@ -6,7 +6,7 @@ import { SkillBar } from '@/ui/charts';
 import { Button, Card, H1, H2, Mono, Muted, Row, Screen, StatLine, styles } from '@/ui/components';
 import { colors } from '@/ui/theme';
 
-const MODES: Mode[] = ['sequence', 'visual', 'signal', 'anomaly', 'lab', 'case', 'whodunit'];
+const MODES: Mode[] = ['sequence', 'visual', 'signal', 'anomaly', 'lab', 'case', 'whodunit', 'rsquared'];
 
 export default function Progress() {
   const { history, tierFor, reset } = useProgress();
@@ -53,7 +53,7 @@ export default function Progress() {
 
       <Card>
         <H2>Difficulty tiers</H2>
-        {MODES.filter((m) => m !== 'case' && m !== 'lab' && m !== 'whodunit').map((m) => (
+        {MODES.filter((m) => m !== 'case' && m !== 'lab' && m !== 'whodunit' && m !== 'rsquared').map((m) => (
           <StatLine key={m} label={MODE_INFO[m].title} value={`Tier ${tierFor(m)} / 5`} />
         ))}
       </Card>
