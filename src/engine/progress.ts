@@ -3,11 +3,10 @@
  * history, so behaviour is predictable and testable.
  * Scores describe performance inside the game only — not intelligence.
  */
-import { Rng } from './rng';
 
-export type Mode = 'sequence' | 'visual' | 'signal' | 'anomaly' | 'lab' | 'case' | 'whodunit' | 'rsquared';
+export type Mode = 'sequence' | 'visual' | 'signal' | 'anomaly' | 'lab' | 'case' | 'whodunit' | 'rsquared' | 'gauntlet';
 
-export const MODE_INFO: Record<Mode, { title: string; skill: Skill }> = {
+export const MODE_INFO: Record<Mode, { title: string; skill: Skill | null }> = {
   sequence: { title: 'Number sequences', skill: 'numerical' },
   visual: { title: 'Visual matrices', skill: 'pattern' },
   signal: { title: 'Signal or Noise', skill: 'statistical' },
@@ -16,6 +15,7 @@ export const MODE_INFO: Record<Mode, { title: string; skill: Skill }> = {
   case: { title: 'Investigations', skill: 'evidence' },
   whodunit: { title: 'Whodunit', skill: 'deduction' },
   rsquared: { title: 'Guess the (√r²)²', skill: 'statistical' },
+  gauntlet: { title: 'Daily Gauntlet', skill: null },
 };
 
 export type Skill = 'numerical' | 'pattern' | 'statistical' | 'probability' | 'evidence' | 'deduction';
@@ -81,12 +81,6 @@ export function localDateKey(d = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
-}
-
-export const DAILY_MODES: Mode[] = ['sequence', 'visual', 'signal', 'anomaly'];
-
-export function dailyMode(dateKey: string): Mode {
-  return new Rng(`daily-mode:${dateKey}`).pick(DAILY_MODES);
 }
 
 export function dailyStreak(history: ResultRecord[], today: string): number {

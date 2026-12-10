@@ -35,3 +35,19 @@ export async function insertResult(r: ResultRecord): Promise<number> {
 export async function clearResults(): Promise<void> {
   write([]);
 }
+
+export async function getSetting(key: string): Promise<string | null> {
+  try {
+    return globalThis.localStorage?.getItem(`prestigma.setting.${key}`) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  try {
+    globalThis.localStorage?.setItem(`prestigma.setting.${key}`, value);
+  } catch {
+    // ignore
+  }
+}

@@ -57,6 +57,7 @@ export default function RootLayout() {
           <Stack.Screen name="play/cases" options={{ title: 'Case files' }} />
           <Stack.Screen name="play/whodunit" options={{ title: 'Whodunit' }} />
           <Stack.Screen name="play/rsquared" options={{ title: 'Guess the (√r²)²' }} />
+          <Stack.Screen name="play/daily" options={{ title: 'Daily Gauntlet' }} />
           <Stack.Screen name="play/case/[id]" options={{ title: 'Investigation' }} />
         </Stack>
       </ProgressProvider>

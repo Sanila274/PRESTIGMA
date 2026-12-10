@@ -20,7 +20,7 @@ A mobile game about probability, patterns and statistical investigation. Players
 | **Case files (17 investigations)** | Detective-style cases across crime & forensics, medicine, markets, society & behaviour, biology and physics. Inspect evidence, run t-tests, χ² tests, proportions, correlation and regression, then file a structured report. Each case teaches one big idea: confounding, base rates, Simpson’s paradox, regression to the mean, sampling bias, Benford’s law, survivorship, randomisation, bias vs precision… |
 | **Whodunit** | Procedurally generated mysteries: a floor plan, a timeline, 4–6 suspects with traits and alibi statements, and true evidence (CCTV, keycards, Wi-Fi, security logs, forensics). Work out who could have been in the crime room, when — and who lied. A built-in solver guarantees exactly one answer; Hard uses a minimal clue set and an innocent liar. |
 | **Probability Lab** | Predict first, then simulate coins, dice, Monty Hall and the birthday problem against exact theory. |
-| **Daily challenge** | Same seeded puzzle for everyone each day, with a streak counter. |
+| **Daily Gauntlet** | Five rounds from five different games (sequence, visual, R², signal/anomaly, whodunit), the same for everyone each day. Difficulty climbs every round and across the week — gentle Monday, brutal weekend. Progress saves mid-run; share your 🟩🟨🟥 result. |
 | **Progress** | Accuracy, skills, tiers and history — stored only on the device. |
 
 Difficulty adapts per mode: three results ≥ 80 in a row move you up a tier; two below 40 move you down.

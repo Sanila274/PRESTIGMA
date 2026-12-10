@@ -20,29 +20,9 @@ export default function WhodunitScreen() {
   const [session] = useState(() => String(Date.now()));
   const [round, setRound] = useState(0);
   const seed = `${session}-${round}`;
-  const [c, setCase] = useState<WhodunitCase | null>(null);
-  const [marks, setMarks] = useState<Record<number, Mark>>({});
-  const [accused, setAccused] = useState<number | null>(null);
-  const [slot, setSlot] = useState<number | null>(null);
-  const [liars, setLiars] = useState<number[]>([]);
-  const [result, setResult] = useState<ReturnType<typeof scoreWhodunit> | null>(null);
-
-  useEffect(() => {
-    if (!level) return;
-    // let the "building" message render before the (CPU-bound) generator runs
-    const h = setTimeout(() => setCase(generateWhodunit(level, seed)), 30);
-    return () => clearTimeout(h);
-  }, [level, seed]);
-
   const start = (l: Difficulty) => {
     setLevel(l);
     setRound((r) => r + 1);
-    setCase(null);
-    setMarks({});
-    setAccused(null);
-    setSlot(null);
-    setLiars([]);
-    setResult(null);
   };
 
   if (!level)
@@ -67,12 +47,41 @@ export default function WhodunitScreen() {
       </Screen>
     );
 
+  return (
+    <Screen>
+      <WhodunitPlay
+        key={seed}
+        level={level}
+        seed={seed}
+        onFinish={(score, correct) => record({ mode: 'whodunit', tier: level === 'easy' ? 1 : level === 'medium' ? 2 : 3, score, correct, ref: `whodunit-${level}` })}
+        onNext={() => start(level)}
+        nextLabel="New case"
+        onLevel={() => setLevel(null)}
+      />
+    </Screen>
+  );
+}
+
+export function WhodunitPlay({ level, seed, onFinish, onNext, nextLabel, onLevel, tag }: { level: Difficulty; seed: string; onFinish: (score: number, correct: boolean) => void; onNext: () => void; nextLabel: string; onLevel?: () => void; tag?: string }) {
+  const [c, setCase] = useState<WhodunitCase | null>(null);
+  const [marks, setMarks] = useState<Record<number, Mark>>({});
+  const [accused, setAccused] = useState<number | null>(null);
+  const [slot, setSlot] = useState<number | null>(null);
+  const [liars, setLiars] = useState<number[]>([]);
+  const [result, setResult] = useState<ReturnType<typeof scoreWhodunit> | null>(null);
+
+  useEffect(() => {
+    // let the "building" message render before the (CPU-bound) generator runs
+    const h = setTimeout(() => setCase(generateWhodunit(level, seed)), 30);
+    return () => clearTimeout(h);
+  }, [level, seed]);
+
   if (!c)
     return (
-      <Screen>
+      <>
         <H2>Building the case…</H2>
         <Muted>Placing suspects, writing alibis and checking the puzzle has exactly one solution.</Muted>
-      </Screen>
+      </>
     );
 
   const room = (r: number | null) => (r === null ? '—' : c.venue.rooms[r].name);
@@ -80,14 +89,15 @@ export default function WhodunitScreen() {
     if (accused === null || slot === null) return;
     const s = scoreWhodunit(c, accused, slot, liars);
     setResult(s);
-    record({ mode: 'whodunit', tier: level === 'easy' ? 1 : level === 'medium' ? 2 : 3, score: s.total, correct: accused === c.culprit, ref: `whodunit-${level}` });
+    onFinish(s.total, accused === c.culprit);
   };
 
   return (
-    <Screen>
+    <>
       <Row>
         <Badge label={level.toUpperCase()} tone={level === 'hard' ? 'bad' : level === 'medium' ? 'amber' : 'teal'} />
         <Badge label={c.venue.name.toUpperCase()} />
+        {tag ? <Badge label={tag} tone="teal" /> : null}
       </Row>
       <H1>The case</H1>
       <Body>{c.venue.intro}</Body>
@@ -184,13 +194,13 @@ export default function WhodunitScreen() {
           <Muted>One chance. Scoring: culprit 60 · time 25 · liars 15.</Muted>
         </>
       ) : (
-        <Reveal c={c} result={result} accused={accused!} onNew={() => start(level)} onLevel={() => setLevel(null)} />
+        <Reveal c={c} result={result} accused={accused!} onNew={onNext} nextLabel={nextLabel} onLevel={onLevel} />
       )}
-    </Screen>
+    </>
   );
 }
 
-function Reveal({ c, result, accused, onNew, onLevel }: { c: WhodunitCase; result: ReturnType<typeof scoreWhodunit>; accused: number; onNew: () => void; onLevel: () => void }) {
+function Reveal({ c, result, accused, onNew, nextLabel, onLevel }: { c: WhodunitCase; result: ReturnType<typeof scoreWhodunit>; accused: number; onNew: () => void; nextLabel: string; onLevel?: () => void }) {
   const reasons = useMemo(() => explain(c), [c]);
   const room = (r: number) => c.venue.rooms[r].name;
   const culprit = c.suspects[c.culprit];
@@ -252,8 +262,8 @@ function Reveal({ c, result, accused, onNew, onLevel }: { c: WhodunitCase; resul
         <Muted>* = their statement was a lie at that time.</Muted>
       </Card>
       <Row>
-        <Button title="New case" onPress={onNew} style={{ flex: 1 }} />
-        <Button title="Change difficulty" variant="secondary" onPress={onLevel} style={{ flex: 1 }} />
+        <Button title={nextLabel} onPress={onNew} style={{ flex: 1 }} />
+        {onLevel ? <Button title="Change difficulty" variant="secondary" onPress={onLevel} style={{ flex: 1 }} /> : null}
       </Row>
     </>
   );

@@ -3,10 +3,19 @@ import { Text, TextInput, View } from 'react-native';
 import { checkSequence, generateSequence } from '@/engine/sequences';
 import { Badge, Body, Button, Card, Muted, Row, ScoreBanner, Screen } from '@/ui/components';
 import { colors, font, radius } from '@/ui/theme';
+import type { RoundProps } from '@/ui/round';
 import { usePlaySession } from '@/ui/usePlaySession';
 
 export default function SequenceScreen() {
-  const { seed, tier, finish, next, isDaily, round } = usePlaySession('sequence');
+  const s = usePlaySession('sequence');
+  return (
+    <Screen>
+      <SequenceRound key={s.seed} seed={s.seed} tier={s.tier} onFinish={s.finish} onNext={s.next} nextLabel="Next puzzle" />
+    </Screen>
+  );
+}
+
+export function SequenceRound({ seed, tier, onFinish: finish, onNext: next, nextLabel, tag }: RoundProps) {
   const puzzle = useMemo(() => generateSequence(tier, seed), [tier, seed]);
   const [input, setInput] = useState('');
   const [attempts, setAttempts] = useState(0);
@@ -14,15 +23,6 @@ export default function SequenceScreen() {
   const [done, setDone] = useState<null | { score: number; correct: boolean }>(null);
   const [wrongMsg, setWrongMsg] = useState('');
 
-  const [prevRound, setPrevRound] = useState(round);
-  if (prevRound !== round) {
-    setPrevRound(round);
-    setInput('');
-    setAttempts(0);
-    setHintUsed(false);
-    setDone(null);
-    setWrongMsg('');
-  }
 
   const submit = () => {
     if (!input.trim() || done) return;
@@ -42,10 +42,10 @@ export default function SequenceScreen() {
   };
 
   return (
-    <Screen>
+    <>
       <Row>
         <Badge label={`TIER ${puzzle.tier}`} />
-        {isDaily && <Badge label="DAILY" tone="teal" />}
+        {tag ? <Badge label={tag} tone="teal" /> : null}
       </Row>
       <Body>What comes next?</Body>
       <Card>
@@ -98,9 +98,9 @@ export default function SequenceScreen() {
             <Body>{puzzle.explanation}</Body>
           </ScoreBanner>
           <Muted>Several rules can fit a short sequence. The intended rule is the simplest one consistent with all terms.</Muted>
-          <Button title={isDaily ? 'Done' : 'Next puzzle'} onPress={next} />
+          <Button title={nextLabel} onPress={next} />
         </>
       )}
-    </Screen>
+    </>
   );
 }

@@ -4,10 +4,19 @@ import { diagnoseAnomaly, generateAnomaly, scoreAnomaly } from '@/engine/anomaly
 import { fmt } from '@/engine/stats';
 import { SelectableSeries } from '@/ui/charts';
 import { Badge, Body, Button, Card, H2, Muted, Row, ScoreBanner, Screen, SimulatedBadge, StatLine } from '@/ui/components';
+import type { RoundProps } from '@/ui/round';
 import { usePlaySession } from '@/ui/usePlaySession';
 
 export default function AnomalyScreen() {
-  const { seed, tier, finish, next, isDaily, round } = usePlaySession('anomaly');
+  const s = usePlaySession('anomaly');
+  return (
+    <Screen>
+      <AnomalyRound key={s.seed} seed={s.seed} tier={s.tier} onFinish={s.finish} onNext={s.next} nextLabel="Next series" />
+    </Screen>
+  );
+}
+
+export function AnomalyRound({ seed, tier, onFinish: finish, onNext: next, nextLabel, tag }: RoundProps) {
   const puzzle = useMemo(() => generateAnomaly(tier, seed), [tier, seed]);
   const diag = useMemo(() => diagnoseAnomaly(puzzle.values), [puzzle]);
   const { width } = useWindowDimensions();
@@ -15,12 +24,6 @@ export default function AnomalyScreen() {
   const [selected, setSelected] = useState<number[]>([]);
   const [submitted, setSubmitted] = useState(false);
 
-  const [prevRound, setPrevRound] = useState(round);
-  if (prevRound !== round) {
-    setPrevRound(round);
-    setSelected([]);
-    setSubmitted(false);
-  }
 
   const toggle = (i: number) => setSelected((s) => (s.includes(i) ? s.filter((v) => v !== i) : [...s, i].sort((a, b) => a - b)));
   const score = scoreAnomaly(puzzle, selected);
@@ -30,10 +33,10 @@ export default function AnomalyScreen() {
   };
 
   return (
-    <Screen>
+    <>
       <Row>
         <Badge label={`TIER ${puzzle.tier}`} />
-        {isDaily && <Badge label="DAILY" tone="teal" />}
+        {tag ? <Badge label={tag} tone="teal" /> : null}
         <SimulatedBadge />
       </Row>
       <Body>
@@ -62,9 +65,9 @@ export default function AnomalyScreen() {
             <StatLine label="|z| > 3" value={diag.zFlags.length ? diag.zFlags.map((i) => `#${i + 1}`).join(', ') : 'none'} />
             <Muted>z-scores use the mean and SD, which an outlier itself inflates — so extreme points can hide each other. IQR fences use quartiles and are more robust. Neither rule tells you whether a reading is an error: that needs context.</Muted>
           </Card>
-          <Button title={isDaily ? 'Done' : 'Next series'} onPress={next} />
+          <Button title={nextLabel} onPress={next} />
         </>
       )}
-    </Screen>
+    </>
   );
 }

@@ -4,10 +4,19 @@ import { generateVisual } from '@/engine/visual';
 import { Badge, Body, Button, Card, Muted, Row, ScoreBanner, Screen } from '@/ui/components';
 import { GlyphView } from '@/ui/Glyph';
 import { colors, radius } from '@/ui/theme';
+import type { RoundProps } from '@/ui/round';
 import { usePlaySession } from '@/ui/usePlaySession';
 
 export default function VisualScreen() {
-  const { seed, tier, finish, next, isDaily, round } = usePlaySession('visual');
+  const s = usePlaySession('visual');
+  return (
+    <Screen>
+      <VisualRound key={s.seed} seed={s.seed} tier={s.tier} onFinish={s.finish} onNext={s.next} nextLabel="Next puzzle" />
+    </Screen>
+  );
+}
+
+export function VisualRound({ seed, tier, onFinish: finish, onNext: next, nextLabel, tag }: RoundProps) {
   const puzzle = useMemo(() => generateVisual(tier, seed), [tier, seed]);
   const { width } = useWindowDimensions();
   const cell = Math.min(96, (Math.min(width, 720) - 32 - 32 - 16) / 3);
@@ -15,12 +24,6 @@ export default function VisualScreen() {
   const [choice, setChoice] = useState<number | null>(null);
   const [hint, setHint] = useState(false);
 
-  const [prevRound, setPrevRound] = useState(round);
-  if (prevRound !== round) {
-    setPrevRound(round);
-    setChoice(null);
-    setHint(false);
-  }
 
   const done = choice !== null;
   const correct = choice === puzzle.answerIndex;
@@ -34,10 +37,10 @@ export default function VisualScreen() {
   };
 
   return (
-    <Screen>
+    <>
       <Row>
         <Badge label={`TIER ${puzzle.tier}`} />
-        {isDaily && <Badge label="DAILY" tone="teal" />}
+        {tag ? <Badge label={tag} tone="teal" /> : null}
       </Row>
       <Body>Which tile completes the grid?</Body>
       <Card style={{ alignItems: 'center' }}>
@@ -71,9 +74,9 @@ export default function VisualScreen() {
             <Body>{puzzle.explanation}</Body>
           </ScoreBanner>
           <Muted>Every wrong option breaks exactly one of the rules — compare it with the correct tile to see which.</Muted>
-          <Button title={isDaily ? 'Done' : 'Next puzzle'} onPress={next} />
+          <Button title={nextLabel} onPress={next} />
         </>
       )}
-    </Screen>
+    </>
   );
 }

@@ -139,3 +139,33 @@ describe('CASE 001 — data support the answer key', () => {
     expect(welchTTest(nov, sep).p).toBeLessThan(0.01);
   });
 });
+
+describe('daily gauntlet', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { gauntletFor, shareText, weekdayOf } = require('../src/engine/daily');
+  test('5 rounds, distinct games, whodunit last, difficulty never drops', () => {
+    for (let d = 1; d <= 28; d++) {
+      const key = `2026-02-${String(d).padStart(2, '0')}`;
+      const g = gauntletFor(key);
+      expect(g).toHaveLength(5);
+      expect(new Set(g.map((r: { game: string }) => r.game)).size).toBe(5);
+      expect(g[4].game).toBe('whodunit');
+      for (let i = 1; i < 5; i++) expect(g[i].tier).toBeGreaterThanOrEqual(g[i - 1].tier);
+      expect(gauntletFor(key)).toEqual(g);
+    }
+  });
+  test('weekends are harder than Mondays', () => {
+    const mon = '2026-12-07';
+    const sun = '2026-12-13';
+    expect(weekdayOf(mon)).toBe(1);
+    expect(weekdayOf(sun)).toBe(0);
+    const sum = (k: string) => gauntletFor(k).reduce((s: number, r: { tier: number }) => s + r.tier, 0);
+    expect(sum(sun)).toBeGreaterThan(sum(mon));
+    expect(gauntletFor(sun)[4].whodunitLevel).toBe('hard');
+    expect(gauntletFor(mon)[4].whodunitLevel).toBe('easy');
+    expect(gauntletFor('2026-12-09')[4].whodunitLevel).toBe('medium');
+  });
+  test('share text', () => {
+    expect(shareText('2026-12-10', [90, 50, 10, 80, 100], 'u')).toBe('PRESTIGMA Daily · Thu 2026-12-10\n🟩🟨🟥🟩🟩  66/100\nu');
+  });
+});

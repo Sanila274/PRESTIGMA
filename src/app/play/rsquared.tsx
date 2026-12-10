@@ -362,3 +362,46 @@ function Duel({ seed, onAgain, onBack }: P) {
     </Screen>
   );
 }
+
+/* ───────── Single round (used by the Daily Gauntlet) ───────── */
+
+const ROUND_POINTS = [110, 80, 50, 30, 18];
+
+export function RSquaredRound({ seed, tier, onFinish, onNext, nextLabel, tag }: { seed: string; tier: number; onFinish: (score: number, correct: boolean) => void; onNext: () => void; nextLabel: string; tag?: string }) {
+  const w = usePlotWidth();
+  const [guess, setGuess] = useState(0.5);
+  const [locked, setLocked] = useState(false);
+  const plot = useMemo(() => plotFor(`${seed}:rs`, roundTarget(seed, 0), ROUND_POINTS[Math.max(1, Math.min(5, tier)) - 1]), [seed, tier]);
+  const pts = classicPoints(guess, plot.r2);
+  return (
+    <>
+      <Row>
+        <Badge label={`TIER ${tier}`} />
+        {tag ? <Badge label={tag} tone="teal" /> : null}
+      </Row>
+      <Body>Guess R² for this scatter plot.</Body>
+      <Card style={{ paddingHorizontal: 0 }}>
+        <ScatterPlot x={plot.x} y={plot.y} width={w} fitLine={locked ? plot : undefined} />
+      </Card>
+      <Slider value={guess} onChange={setGuess} disabled={locked} />
+      {!locked ? (
+        <Button
+          title="Lock in"
+          onPress={() => {
+            setLocked(true);
+            onFinish(pts, pts >= 80);
+          }}
+        />
+      ) : (
+        <>
+          <Reveal plot={plot} guess={guess}>
+            <Text style={[styles.h2, { color: colors.accent }]}>
+              {verdict(Math.abs(guess - plot.r2))} · {pts}
+            </Text>
+          </Reveal>
+          <Button title={nextLabel} onPress={onNext} />
+        </>
+      )}
+    </>
+  );
+}

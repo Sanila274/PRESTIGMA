@@ -1,20 +1,19 @@
 import { Href, router } from 'expo-router';
 import { Text, View } from 'react-native';
-import { dailyMode, dailyStreak, localDateKey, MODE_INFO } from '@/engine/progress';
+import { difficultyName, gauntletFor, ROUND_LABEL, square, weekdayName } from '@/engine/daily';
+import { dailyStreak, localDateKey } from '@/engine/progress';
 import { useProgress } from '@/storage/ProgressContext';
 import { Badge, Body, Button, Card, H2, Muted, Row, Screen } from '@/ui/components';
 import { Logo } from '@/ui/Logo';
 import { ModeCard, MODES } from '@/ui/ModeCard';
 import { colors } from '@/ui/theme';
 
-const DAILY_ROUTE: Record<string, string> = { sequence: '/play/sequence', visual: '/play/visual', signal: '/play/signal', anomaly: '/play/anomaly' };
-
 export default function Home() {
-  const { history, playedDailyToday, tierFor } = useProgress();
+  const { history, tierFor } = useProgress();
   const today = localDateKey();
-  const mode = dailyMode(today);
+  const plan = gauntletFor(today);
   const streak = dailyStreak(history, today);
-  const todays = history.find((r) => r.daily === today);
+  const todays = history.find((r) => r.daily === today && r.mode === 'gauntlet');
 
   return (
     <Screen padTop>
@@ -26,16 +25,18 @@ export default function Home() {
 
       <Card tone="accent">
         <Row style={{ justifyContent: 'space-between' }}>
-          <Badge label="DAILY CHALLENGE" />
-          <Muted>{streak > 0 ? `🔥 ${streak}-day streak` : today}</Muted>
+          <Badge label="DAILY GAUNTLET" />
+          <Muted>{streak > 0 ? `🔥 ${streak}-day streak` : `${weekdayName(today)} · ${difficultyName(today)}`}</Muted>
         </Row>
-        <H2>{MODE_INFO[mode].title}</H2>
-        {playedDailyToday ? (
-          <Body>Done for today — you scored {Math.round(todays?.score ?? 0)}. A new challenge appears tomorrow.</Body>
+        <H2>{plan.map((r) => ROUND_LABEL[r.game].split(' ')[0]).join(' · ')}</H2>
+        {todays ? (
+          <Body>
+            Done for today — {Math.round(todays.score)}/100 {square(todays.score)}. A new gauntlet unlocks at midnight.
+          </Body>
         ) : (
-          <Body>Everyone gets the same puzzle today, tuned to your tier ({tierFor(mode)}).</Body>
+          <Body>Five rounds, five games, getting harder each round. Same for everyone today.</Body>
         )}
-        {!playedDailyToday && <Button title="Start today's challenge" onPress={() => router.push({ pathname: DAILY_ROUTE[mode], params: { daily: '1' } } as Href)} />}
+        <Button title={todays ? 'See today’s result' : 'Play today’s gauntlet'} onPress={() => router.push('/play/daily' as Href)} />
       </Card>
 
       <H2>Play</H2>

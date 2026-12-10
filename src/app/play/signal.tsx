@@ -4,10 +4,19 @@ import { analyseSignal, generateSignal, scoreSignal } from '@/engine/signal';
 import { fmt, fmtP, regression } from '@/engine/stats';
 import { ScatterPlot } from '@/ui/charts';
 import { Badge, Body, Button, Card, H2, Muted, Row, ScoreBanner, Screen, SimulatedBadge, StatLine } from '@/ui/components';
+import type { RoundProps } from '@/ui/round';
 import { usePlaySession } from '@/ui/usePlaySession';
 
 export default function SignalScreen() {
-  const { seed, tier, finish, next, isDaily, round } = usePlaySession('signal');
+  const s = usePlaySession('signal');
+  return (
+    <Screen>
+      <SignalRound key={s.seed} seed={s.seed} tier={s.tier} onFinish={s.finish} onNext={s.next} nextLabel="Next dataset" />
+    </Screen>
+  );
+}
+
+export function SignalRound({ seed, tier, onFinish: finish, onNext: next, nextLabel, tag }: RoundProps) {
   const puzzle = useMemo(() => generateSignal(tier, seed), [tier, seed]);
   const { width } = useWindowDimensions();
   const chartW = Math.min(width, 720) - 32 - 32;
@@ -15,13 +24,6 @@ export default function SignalScreen() {
   const [tested, setTested] = useState(false);
   const [answer, setAnswer] = useState<'signal' | 'noise' | null>(null);
 
-  const [prevRound, setPrevRound] = useState(round);
-  if (prevRound !== round) {
-    setPrevRound(round);
-    setExtra(0);
-    setTested(false);
-    setAnswer(null);
-  }
 
   const n = puzzle.initialN + extra * puzzle.batch;
   const x = puzzle.x.slice(0, n);
@@ -40,10 +42,10 @@ export default function SignalScreen() {
   const score = answer ? scoreSignal(puzzle, answer, extra) : 0;
 
   return (
-    <Screen>
+    <>
       <Row>
         <Badge label={`TIER ${puzzle.tier}`} />
-        {isDaily && <Badge label="DAILY" tone="teal" />}
+        {tag ? <Badge label={tag} tone="teal" /> : null}
         <SimulatedBadge />
       </Row>
       <Body>{puzzle.context.story} Is there a genuine relationship, or is any pattern just noise?</Body>
@@ -83,9 +85,9 @@ export default function SignalScreen() {
             {answer === puzzle.truth && puzzle.truth === 'signal' && stats.p > 0.05 && <Body>Notice: the test alone was not significant here — your judgement went beyond the p-value.</Body>}
             {puzzle.truth === 'noise' && stats.p < 0.05 && <Body>The test gave p &lt; 0.05 even though there is no real relationship. False positives happen — about 1 in 20 times by chance alone, more with outliers.</Body>}
           </ScoreBanner>
-          <Button title={isDaily ? 'Done' : 'Next dataset'} onPress={next} />
+          <Button title={nextLabel} onPress={next} />
         </>
       )}
-    </Screen>
+    </>
   );
 }
